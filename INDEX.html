@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misi Ilmuwan Muda: Dunia Karya Ilmiah</title>
+    <!-- Tailwind CSS untuk tata letak responsif dan desain modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Plus Jakarta Sans & Inter untuk keterbacaan optimal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara sintetis ringan tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 45%, #fef3c7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+        /* Animasi lembut untuk elemen dekorasi dan transisi halaman */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+            50% { box-shadow: 0 0 0 12px rgba(79, 70, 229, 0); }
+        }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        .animate-pop { animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.45), 0 4px 0 #312e81;
+            transition: all 0.15s ease;
+        }
+        .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+        .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 10px -2px rgba(79, 70, 229, 0.4), 0 1px 0 #312e81; }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.12), 0 3px 0 #cbd5e1;
+            transition: all 0.15s ease;
+        }
+        .btn-secondary:hover { transform: translateY(-2px); background: #f8fafc; }
+        .btn-secondary:active { transform: translateY(2px); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1), 0 1px 0 #cbd5e1; }
+
+        .btn-emerald {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 8px 18px -4px rgba(16, 185, 129, 0.4), 0 4px 0 #065f46;
+            transition: all 0.15s ease;
+        }
+        .btn-emerald:hover { transform: translateY(-2px); filter: brightness(1.05); }
+        .btn-emerald:active { transform: translateY(2px); box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3), 0 1px 0 #065f46; }
+
+        .btn-amber {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 8px 18px -4px rgba(245, 158, 11, 0.4), 0 4px 0 #92400e;
+            transition: all 0.15s ease;
+        }
+        .btn-amber:hover { transform: translateY(-2px); filter: brightness(1.05); }
+        .btn-amber:active { transform: translateY(2px); box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3), 0 1px 0 #92400e; }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 40px -15px rgba(30, 41, 59, 0.12);
+        }
+        .match-selected {
+            border-color: #4f46e5 !important;
+            background-color: #eef2ff !important;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+        }
+        .match-correct {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            color: #065f46 !important;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+    <!-- HEADER NAVIGASI & STATUS SKOR (Tampil saat bermain) -->
+    <header id="gameHeader" class="hidden sticky top-0 z-40 w-full bg-white/85 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="goHomeConfirm()" class="p-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition" title="Kembali ke Beranda">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                </button>
+                <div>
+                    <p class="text-xs font-semibold text-indigo-600 uppercase tracking-wider leading-none" id="headerMissionLabel">Peta Misi</p>
+                    <p class="text-sm font-bold text-slate-800" id="headerStudentName">Ilmuwan Muda</p>
+                </div>
+            </div>
+
+            <!-- Progress Bar Keseluruhan -->
+            <div class="hidden sm:flex flex-col flex-1 max-w-xs mx-4">
+                <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                    <span>Progres Petualangan</span>
+                    <span id="headerProgressText">0/30 Soal</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="headerProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Skor Total -->
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+                    <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    </svg>
+                    <span class="text-sm font-extrabold text-amber-700" id="headerScore">0</span>
+                    <span class="text-xs font-medium text-amber-600">/ 300</span>
+                </div>
+                <!-- Tombol Suara -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition" title="Aktifkan/Matikan Suara">
+                    <svg id="soundIconOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <svg id="soundIconOff" class="w-5 h-5 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTENER UTAMA -->
+    <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10">
+
+        <!-- =========================================
+             1. HALAMAN PEMBUKA (WELCOME PAGE)
+        ========================================== -->
+        <section id="viewWelcome" class="animate-pop">
+            <div class="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+                <!-- Dekorasi Latar -->
+                <div class="absolute -top-16 -right-16 w-48 h-48 bg-indigo-200/40 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-amber-200/40 rounded-full blur-2xl pointer-events-none"></div>
+
+                <!-- Badge Identitas -->
+                <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-indigo-100/90 text-indigo-800 text-xs sm:text-sm font-bold mb-6 border border-indigo-200">
+                    <span>📚 Bahasa Indonesia</span>
+                    <span>•</span>
+                    <span>Kelas XI / Fase F</span>
+                    <span>•</span>
+                    <span>Materi: Karya Ilmiah</span>
+                </div>
+
+                <!-- Ilustrasi SVG Ilmuwan Muda, Buku & Laboratorium -->
+                <div class="flex justify-center mb-6 animate-float">
+                    <svg class="w-56 sm:w-64 h-auto drop-shadow-md" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Latar Lingkaran -->
+                        <circle cx="160" cy="105" r="82" fill="#E0E7FF"/>
+                        <circle cx="160" cy="105" r="68" fill="#EEF2FF"/>
+                        <!-- Rak Buku Kiri -->
+                        <rect x="42" y="128" width="60" height="44" rx="6" fill="#4F46E5"/>
+                        <rect x="48" y="114" width="52" height="16" rx="4" fill="#F59E0B"/>
+                        <rect x="52" y="102" width="44" height="14" rx="4" fill="#10B981"/>
+                        <line x1="48" y1="142" x2="96" y2="142" stroke="#C7D2FE" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="48" y1="154" x2="86" y2="154" stroke="#C7D2FE" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Labu Erlenmeyer Kanan -->
+                        <path d="M238 112 L254 112 L274 162 C276 167 272 172 267 172 L225 172 C220 172 216 167 218 162 Z" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M227 148 L265 148 L272 162 C273 166 270 170 266 170 L226 170 C222 170 219 166 220 162 Z" fill="#38BDF8"/>
+                        <circle cx="242" cy="134" r="4" fill="#7DD3FC"/>
+                        <circle cx="251" cy="122" r="3" fill="#BAE6FD"/>
+                        <rect x="234" y="104" width="24" height="8" rx="4" fill="#0284C7"/>
+                        <!-- Karakter Ilmuwan Muda (Tengah) -->
+                        <!-- Jas Lab -->
+                        <path d="M124 174 C124 138 138 126 160 126 C182 126 196 138 196 174 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+                        <path d="M150 126 L160 152 L170 126" fill="#4F46E5"/>
+                        <!-- Kepala -->
+                        <circle cx="160" cy="92" r="32" fill="#FDE68A"/>
+                        <!-- Rambut / Topi Peneliti -->
+                        <path d="M128 88 C128 60 192 60 192 88 C184 74 136 74 128 88 Z" fill="#1E293B"/>
+                        <!-- Kacamata Pintar -->
+                        <circle cx="147" cy="94" r="10" fill="#E0F2FE" fill-opacity="0.7" stroke="#312E81" stroke-width="3"/>
+                        <circle cx="173" cy="94" r="10" fill="#E0F2FE" fill-opacity="0.7" stroke="#312E81" stroke-width="3"/>
+                        <line x1="157" y1="94" x2="163" y2="94" stroke="#312E81" stroke-width="3"/>
+                        <!-- Mata & Senyum -->
+                        <circle cx="147" cy="94" r="3" fill="#1E293B"/>
+                        <circle cx="173" cy="94" r="3" fill="#1E293B"/>
+                        <path d="M152 108 Q160 115 168 108" stroke="#92400E" stroke-width="3" stroke-linecap="round" fill="none"/>
+                        <!-- Kaca Pembesar -->
+                        <circle cx="118" cy="148" r="14" fill="#BAE6FD" fill-opacity="0.6" stroke="#F59E0B" stroke-width="4"/>
+                        <line x1="108" y1="158" x2="96" y2="170" stroke="#B45309" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Bintang Kilau -->
+                        <path d="M100 58 L103 65 L110 68 L103 71 L100 78 L97 71 L90 68 L97 65 Z" fill="#F59E0B"/>
+                        <path d="M222 66 L224 71 L229 73 L224 75 L222 80 L220 75 L215 73 L220 71 Z" fill="#10B981"/>
+                    </svg>
+                </div>
+
+                <!-- Judul Utama -->
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-700 via-blue-600 to-teal-600 tracking-tight leading-tight mb-3">
+                    MISI ILMUWAN MUDA
+                </h1>
+                <p class="text-base sm:text-xl font-bold text-slate-700 mb-3">
+                    Petualangan Menjelajahi Dunia Karya Ilmiah
+                </p>
+
+                <!-- Kalimat Motivasi -->
+                <p class="text-sm sm:text-base italic font-medium text-indigo-700 bg-indigo-50 inline-block px-5 py-2 rounded-2xl border border-indigo-100 mb-6">
+                    "Jadilah Ilmuwan Muda yang Cerdas, Kritis, dan Kreatif!"
+                </p>
+
+                <!-- Input Nama Peserta Didik -->
+                <div class="max-w-sm mx-auto mb-6 text-left">
+                    <label for="studentNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Nama Peserta Didik</label>
+                    <input type="text" id="studentNameInput" placeholder="Masukkan namamu di sini..." class="w-full px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-500 focus:outline-none bg-white text-slate-800 font-semibold shadow-inner transition" />
+                </div>
+
+                <!-- Tombol Aksi Utama -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+                    <button onclick="startAdventure()" class="w-full sm:w-auto px-8 py-4 rounded-2xl text-white font-extrabold text-base sm:text-lg btn-primary flex items-center justify-center gap-2 cursor-pointer">
+                        <span>MULAI PETUALANGAN</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </button>
+                    <button onclick="showModal('modalInstructions')" class="w-full sm:w-auto px-7 py-4 rounded-2xl text-slate-700 font-bold text-base btn-secondary flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>PETUNJUK PERMAINAN</span>
+                    </button>
+                </div>
+
+                <!-- Identitas Guru & Sekolah -->
+                <div class="pt-5 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-sm text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                        <span><strong>Guru:</strong> Irma Watty, S.Pd.</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <span><strong>Sekolah:</strong> SMA Negeri 29 Maluku Tengah</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             2. PETA MISI (MISSION HUB)
+        ========================================== -->
+        <section id="viewHub" class="hidden animate-pop">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">Peta Petualangan Ilmuwan</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
+                    Selesaikan ketiga misi berikut untuk mengumpulkan <strong>300 poin maksimal</strong> dan meraih gelar <strong>"Ilmuwan Muda Berprestasi"</strong>!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Kartu Misi 1 -->
+                <div id="hubCard1" class="glass-card rounded-3xl p-6 flex flex-col justify-between border-t-4 border-indigo-500 transition hover:-translate-y-1">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold">MISI 1</span>
+                            <span id="hubBadge1" class="text-xs font-bold text-slate-500">0/100 Poin</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-4">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800 mb-2">Detektif Karya Ilmiah</h3>
+                        <p class="text-sm text-slate-600 mb-4">Pelajari pengertian & karakteristik karya ilmiah, lalu pecahkan 10 tantangan Tebak & Temukan Ciri!</p>
+                    </div>
+                    <button onclick="openMission(1)" class="w-full py-3 rounded-2xl text-white font-bold btn-primary cursor-pointer" id="hubBtn1">
+                        Mulai Misi 1
+                    </button>
+                </div>
+
+                <!-- Kartu Misi 2 -->
+                <div id="hubCard2" class="glass-card rounded-3xl p-6 flex flex-col justify-between border-t-4 border-emerald-500 transition hover:-translate-y-1">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">MISI 2</span>
+                            <span id="hubBadge2" class="text-xs font-bold text-slate-500">0/100 Poin</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800 mb-2">Penjelajah Tujuan Karya Ilmiah</h3>
+                        <p class="text-sm text-slate-600 mb-4">Pahami tujuan, fungsi, dan manfaatnya. Pasangkan 10 kartu konsep dengan pernyataan yang tepat!</p>
+                    </div>
+                    <button onclick="openMission(2)" class="w-full py-3 rounded-2xl text-white font-bold btn-emerald cursor-pointer" id="hubBtn2">
+                        Mulai Misi 2
+                    </button>
+                </div>
+
+                <!-- Kartu Misi 3 -->
+                <div id="hubCard3" class="glass-card rounded-3xl p-6 flex flex-col justify-between border-t-4 border-amber-500 transition hover:-translate-y-1">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-extrabold">MISI 3</span>
+                            <span id="hubBadge3" class="text-xs font-bold text-slate-500">0/100 Poin</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800 mb-2">Duel Ilmiah vs Nonilmiah</h3>
+                        <p class="text-sm text-slate-600 mb-4">Bandingkan karya ilmiah & nonilmiah, lalu klasifikasikan 10 contoh judul dan kutipan tulisan!</p>
+                    </div>
+                    <button onclick="openMission(3)" class="w-full py-3 rounded-2xl text-white font-bold btn-amber cursor-pointer" id="hubBtn3">
+                        Mulai Misi 3
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tombol Lihat Hasil Akhir jika semua selesai -->
+            <div id="hubFinishBanner" class="hidden mt-8 glass-card rounded-3xl p-6 text-center border-2 border-indigo-300 bg-gradient-to-r from-indigo-50 to-emerald-50">
+                <h3 class="text-xl font-extrabold text-indigo-800 mb-2">🎉 Luar Biasa! Semua Misi Telah Selesai!</h3>
+                <p class="text-sm text-slate-600 mb-4">Yuk, lihat gelar penghargaan dan laporan hasil belajarmu.</p>
+                <button onclick="showFinalResult()" class="px-8 py-3 rounded-2xl text-white font-extrabold btn-primary cursor-pointer">
+                    LIHAT HASIL AKHIR & GELAR
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================
+             3. MISI 1: DETEKTIF KARYA ILMIAH
+        ========================================== -->
+        <section id="viewMission1" class="hidden animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="backToHub()" class="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-700 hover:text-indigo-900 bg-white/80 px-4 py-2 rounded-xl shadow-sm cursor-pointer">
+                    ← Peta Misi
+                </button>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">MISI 1: DETEKTIF KARYA ILMIAH</span>
+            </div>
+
+            <!-- Sub-Tampilan Materi Misi 1 -->
+            <div id="m1Material" class="glass-card rounded-3xl p-6 sm:p-8">
+                <h2 class="text-2xl font-extrabold text-indigo-800 mb-3">Materi: Mengenal Karya Ilmiah</h2>
+                <div class="bg-indigo-50 border-l-4 border-indigo-500 rounded-r-2xl p-4 mb-6">
+                    <h3 class="font-bold text-indigo-900 text-sm uppercase tracking-wide mb-1">Pengertian Karya Ilmiah</h3>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        <strong>Karya ilmiah</strong> adalah tulisan yang disusun berdasarkan hasil pengamatan, penelitian, atau kajian terhadap suatu permasalahan dengan menggunakan metode ilmiah, bahasa baku, serta penyajian yang logis dan sistematis.
+                    </p>
+                </div>
+
+                <h3 class="font-bold text-slate-800 mb-3">7 Karakteristik Utama Karya Ilmiah:</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
+                    <div class="p-3.5 rounded-2xl bg-white border border-indigo-100 shadow-sm"><strong class="text-indigo-700">1. Objektif</strong><p class="text-xs text-slate-600 mt-0.5">Sesuai fakta tanpa dipengaruhi perasaan atau opini pribadi penulis.</p></div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-indigo-100 shadow-sm"><strong class="text-indigo-700">2. Logis</strong><p class="text-xs text-slate-600 mt-0.5">Alur berpikir masuk akal, runtut, dan dapat diterima oleh akal sehat.</p></div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-indigo-100 shadow-sm"><strong class="text-indigo-700">3. Sistematis</strong><p class="text-xs text-slate-600 mt-0.5">Disusun mengikuti urutan baku (pendahuluan, metode, hasil, simpulan).</p></div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-indigo-100 shadow-sm"><strong class="text-indigo-700">4. Bahasa Baku</strong><p class="text-xs text-slate-600 mt-0.5">Menggunakan ragam bahasa Indonesia formal sesuai PUEBI/EYD V.</p></div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-indigo-100 shadow-sm"><strong class="text-indigo-700">5. Berbasis Fakta & Data</strong><p class="text-xs text-slate-600 mt-0.5">Setiap pernyataan didukung bukti, data observasi, atau referensi tepercaya.</p></div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-indigo-100 shadow-sm"><strong class="text-indigo-700">6. Metode Ilmiah</strong><p class="text-xs text-slate-600 mt-0.5">Langkah kerja terukur melalui observasi, analisis, dan pembuktian.</p></div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-indigo-100 shadow-sm sm:col-span-2 lg:col-span-3"><strong class="text-indigo-700">7. Dapat Dipertanggungjawabkan</strong><p class="text-xs text-slate-600 mt-0.5">Kebenaran data, sumber rujukan, serta hasilnya dapat diuji ulang oleh pembaca lain.</p></div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="startMission1Quiz()" class="px-8 py-4 rounded-2xl text-white font-extrabold btn-primary cursor-pointer">
+                        MULAI TANTANGAN: TEBAK & TEMUKAN CIRI (10 SOAL) →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sub-Tampilan Kuis Misi 1 -->
+            <div id="m1Quiz" class="hidden glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="text-xs font-extrabold text-indigo-600 uppercase tracking-wider" id="m1QType">Pilihan Ganda</span>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold" id="m1QCounter">Soal 1 / 10</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full mb-6 overflow-hidden">
+                    <div id="m1QProgress" class="h-full bg-indigo-500 transition-all duration-300" style="width: 10%"></div>
+                </div>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-6 leading-relaxed" id="m1QText">Pertanyaan...</h3>
+                <div id="m1Options" class="grid grid-cols-1 gap-3 mb-6"></div>
+
+                <!-- Umpan Balik Otomatis -->
+                <div id="m1Feedback" class="hidden p-4 rounded-2xl mb-6 border">
+                    <p id="m1FeedbackTitle" class="font-extrabold text-sm mb-1"></p>
+                    <p id="m1FeedbackBody" class="text-sm leading-relaxed"></p>
+                </div>
+
+                <div class="flex justify-end">
+                    <button id="m1NextBtn" onclick="nextM1Question()" class="hidden px-7 py-3 rounded-2xl text-white font-bold btn-primary cursor-pointer">
+                        Soal Selanjutnya →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             4. MISI 2: PENJELAJAH TUJUAN KARYA ILMIAH
+        ========================================== -->
+        <section id="viewMission2" class="hidden animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="backToHub()" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:text-emerald-900 bg-white/80 px-4 py-2 rounded-xl shadow-sm cursor-pointer">
+                    ← Peta Misi
+                </button>
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">MISI 2: PENJELAJAH TUJUAN</span>
+            </div>
+
+            <!-- Materi Misi 2 -->
+            <div id="m2Material" class="glass-card rounded-3xl p-6 sm:p-8">
+                <h2 class="text-2xl font-extrabold text-emerald-800 mb-4">Materi: Tujuan, Fungsi & Manfaat Karya Ilmiah</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                        <h3 class="font-extrabold text-emerald-800 mb-2 flex items-center gap-2">🎯 Tujuan Karya Ilmiah</h3>
+                        <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                            <li>Menyampaikan hasil penelitian.</li>
+                            <li>Mengembangkan ilmu pengetahuan.</li>
+                            <li>Menjelaskan suatu permasalahan berdasarkan fakta.</li>
+                            <li>Memberikan solusi terhadap permasalahan.</li>
+                        </ul>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-sky-50 border border-sky-200">
+                        <h3 class="font-extrabold text-sky-800 mb-2 flex items-center gap-2">⚙️ Fungsi Karya Ilmiah</h3>
+                        <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                            <li>Sebagai sarana informasi ilmiah.</li>
+                            <li>Sebagai sarana pengembangan ilmu pengetahuan.</li>
+                            <li>Sebagai sarana komunikasi akademik.</li>
+                            <li>Sebagai bahan referensi dan dokumentasi.</li>
+                        </ul>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
+                        <h3 class="font-extrabold text-amber-800 mb-2 flex items-center gap-2">🌟 Manfaat Karya Ilmiah</h3>
+                        <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                            <li>Melatih kemampuan berpikir kritis.</li>
+                            <li>Mengembangkan kemampuan menulis.</li>
+                            <li>Menambah wawasan dan pengetahuan.</li>
+                            <li>Melatih kemampuan melakukan penelitian.</li>
+                            <li>Membantu memecahkan masalah.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button onclick="startMission2Game()" class="px-8 py-4 rounded-2xl text-white font-extrabold btn-emerald cursor-pointer">
+                        MULAI GAME: PASANGKAN MISI DAN MANFAAT (10 PASANGAN) →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Matching Misi 2 -->
+            <div id="m2Game" class="hidden glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-emerald-800">Pasangkan Misi dan Manfaat!</h3>
+                        <p class="text-xs sm:text-sm text-slate-600">Klik satu kartu di <strong>Kolom Kiri (Konsep)</strong>, lalu klik pasangan yang tepat di <strong>Kolom Kanan (Pernyataan)</strong>.</p>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold" id="m2MatchedCounter">Terpasang: 0 / 10</div>
+                </div>
+
+                <!-- Kotak Umpan Balik Matching -->
+                <div id="m2Feedback" class="hidden p-3.5 rounded-2xl mb-4 text-sm font-semibold border"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2 ml-1">Kolom A: Tujuan / Fungsi / Manfaat</p>
+                        <div id="m2LeftList" class="space-y-2.5"></div>
+                    </div>
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2 ml-1">Kolom B: Pernyataan yang Tepat</p>
+                        <div id="m2RightList" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button id="m2FinishBtn" onclick="completeMission2()" class="hidden px-8 py-3 rounded-2xl text-white font-extrabold btn-emerald cursor-pointer">
+                        Selesai Misi 2 & Kembali ke Peta →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             5. MISI 3: DUEL ILMIAH VS NONILMIAH
+        ========================================== -->
+        <section id="viewMission3" class="hidden animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="backToHub()" class="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700 hover:text-amber-900 bg-white/80 px-4 py-2 rounded-xl shadow-sm cursor-pointer">
+                    ← Peta Misi
+                </button>
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">MISI 3: DUEL ILMIAH VS NONILMIAH</span>
+            </div>
+
+            <!-- Materi Perbandingan Misi 3 -->
+            <div id="m3Material" class="glass-card rounded-3xl p-6 sm:p-8">
+                <h2 class="text-2xl font-extrabold text-amber-800 mb-4">Materi: Karya Ilmiah vs Nonilmiah</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div class="p-5 rounded-2xl bg-indigo-50 border-2 border-indigo-200">
+                        <h3 class="font-extrabold text-indigo-800 text-lg mb-3">📘 Karya Ilmiah</h3>
+                        <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+                            <li>Berdasarkan fakta dan data.</li>
+                            <li>Bersifat objektif.</li>
+                            <li>Menggunakan bahasa baku.</li>
+                            <li>Disusun secara sistematis.</li>
+                            <li>Menggunakan metode ilmiah.</li>
+                            <li>Dapat dipertanggungjawabkan.</li>
+                        </ul>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-rose-50 border-2 border-rose-200">
+                        <h3 class="font-extrabold text-rose-800 text-lg mb-3">📕 Karya Tulis Nonilmiah</h3>
+                        <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+                            <li>Dapat berdasarkan imajinasi, pengalaman, atau pendapat pribadi.</li>
+                            <li>Cenderung subjektif.</li>
+                            <li>Gaya bahasa lebih bebas dan ekspresif.</li>
+                            <li>Tidak harus menggunakan metode ilmiah.</li>
+                            <li>Sistematika penulisan lebih fleksibel.</li>
+                            <li>Tidak selalu bertujuan menyampaikan hasil penelitian.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button onclick="startMission3Quiz()" class="px-8 py-4 rounded-2xl text-white font-extrabold btn-amber cursor-pointer">
+                        MULAI DUEL: ILMIAH ATAU NONILMIAH? (10 SOAL) →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kuis Klasifikasi Misi 3 -->
+            <div id="m3Quiz" class="hidden glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="text-xs font-extrabold text-amber-600 uppercase tracking-wider">Klasifikasi Judul / Kutipan</span>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold" id="m3QCounter">Soal 1 / 10</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full mb-6 overflow-hidden">
+                    <div id="m3QProgress" class="h-full bg-amber-500 transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <!-- Kartu Kutipan/Judul -->
+                <div class="bg-gradient-to-br from-slate-50 to-indigo-50/60 border-2 border-indigo-100 rounded-3xl p-6 sm:p-8 text-center mb-6 shadow-inner">
+                    <span id="m3QKind" class="inline-block px-3 py-1 rounded-full bg-white text-slate-500 text-xs font-bold uppercase tracking-wider mb-3 border border-slate-200">Judul Tulisan</span>
+                    <p id="m3QText" class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-snug">...</p>
+                </div>
+
+                <!-- Tombol Pilihan Duel -->
+                <div id="m3Buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <button onclick="answerM3('ILMIAH')" class="py-4 px-6 rounded-2xl text-white font-extrabold text-lg btn-primary cursor-pointer">
+                        📘 KARYA ILMIAH
+                    </button>
+                    <button onclick="answerM3('NONILMIAH')" class="py-4 px-6 rounded-2xl text-white font-extrabold text-lg bg-gradient-to-r from-rose-500 to-pink-600 shadow-lg hover:brightness-105 transition cursor-pointer" style="box-shadow: 0 8px 18px -4px rgba(244,63,94,0.4), 0 4px 0 #9f1239;">
+                        📕 NONILMIAH
+                    </button>
+                </div>
+
+                <!-- Umpan Balik -->
+                <div id="m3Feedback" class="hidden p-4 rounded-2xl mb-6 border">
+                    <p id="m3FeedbackTitle" class="font-extrabold text-sm mb-1"></p>
+                    <p id="m3FeedbackBody" class="text-sm leading-relaxed"></p>
+                </div>
+
+                <div class="flex justify-end">
+                    <button id="m3NextBtn" onclick="nextM3Question()" class="hidden px-7 py-3 rounded-2xl text-white font-bold btn-amber cursor-pointer">
+                        Soal Selanjutnya →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             6. HALAMAN HASIL AKHIR (CERTIFICATE)
+        ========================================== -->
+        <section id="viewResult" class="hidden animate-pop">
+            <div class="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden border-2 border-amber-300">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider mb-4">
+                    🏆 Penghargaan Akhir Misi Ilmuwan Muda
+                </div>
+
+                <!-- Ilustrasi Piala -->
+                <div class="flex justify-center mb-4 animate-float">
+                    <svg class="w-24 h-24 drop-shadow-md" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M28 20 H72 V44 C72 58 62 68 50 68 C38 68 28 58 28 44 V20 Z" fill="#FBBF24" stroke="#D97706" stroke-width="4"/>
+                        <path d="M28 28 H16 C16 44 22 50 28 50" stroke="#D97706" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <path d="M72 28 H84 C84 44 78 50 72 50" stroke="#D97706" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <rect x="44" y="68" width="12" height="14" fill="#D97706"/>
+                        <rect x="30" y="80" width="40" height="10" rx="4" fill="#B45309"/>
+                        <path d="M50 32 L53 40 L61 40 L55 45 L57 53 L50 48 L43 53 L45 45 L39 40 L47 40 Z" fill="#FEF3C7"/>
+                    </svg>
+                </div>
+
+                <p class="text-sm font-semibold text-slate-500">Diberikan kepada:</p>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-indigo-800 mb-2" id="resultStudentName">Ilmuwan Muda</h2>
+                <div class="inline-block px-6 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-extrabold text-lg sm:text-xl shadow-md mb-6" id="resultBadgeTitle">
+                    Profesor Muda
+                </div>
+
+                <!-- Grid Statistik -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                    <div class="bg-indigo-50 rounded-2xl p-4 border border-indigo-100">
+                        <p class="text-xs font-bold text-indigo-600 uppercase">Total Skor</p>
+                        <p class="text-2xl font-extrabold text-indigo-900" id="resultTotalScore">0</p>
+                        <p class="text-xs text-slate-500">dari 300</p>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+                        <p class="text-xs font-bold text-emerald-600 uppercase">Jawaban Benar</p>
+                        <p class="text-2xl font-extrabold text-emerald-900" id="resultCorrectCount">0</p>
+                        <p class="text-xs text-slate-500">dari 30 soal</p>
+                    </div>
+                    <div class="bg-sky-50 rounded-2xl p-4 border border-sky-100">
+                        <p class="text-xs font-bold text-sky-600 uppercase">Persentase</p>
+                        <p class="text-2xl font-extrabold text-sky-900" id="resultPercent">0%</p>
+                        <p class="text-xs text-slate-500">keberhasilan</p>
+                    </div>
+                    <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+                        <p class="text-xs font-bold text-amber-600 uppercase">Rincian Misi</p>
+                        <p class="text-xs font-bold text-slate-700 mt-1" id="resultBreakdown">M1: 0 | M2: 0 | M3: 0</p>
+                    </div>
+                </div>
+
+                <!-- Pesan Motivasi Wajib -->
+                <div class="bg-white/90 rounded-2xl p-5 border border-indigo-100 max-w-2xl mx-auto mb-8 shadow-sm">
+                    <p class="text-sm sm:text-base font-medium text-slate-700 italic leading-relaxed">
+                        "Selamat! Kamu telah menyelesaikan Misi Ilmuwan Muda. Teruslah berpikir kritis, mencari fakta, dan mengembangkan ilmu pengetahuan melalui karya ilmiah!"
+                    </p>
+                </div>
+
+                <!-- Tombol Aksi Akhir -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="resetGame()" class="w-full sm:w-auto px-8 py-4 rounded-2xl text-white font-extrabold btn-primary cursor-pointer">
+                        🔄 ULANGI PERMAINAN
+                    </button>
+                    <button onclick="showModal('modalSummary')" class="w-full sm:w-auto px-8 py-4 rounded-2xl text-slate-700 font-bold btn-secondary cursor-pointer">
+                        📖 LIHAT RANGKUMAN MATERI
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================
+         MODAL: PETUNJUK PERMAINAN
+    ========================================== -->
+    <div id="modalInstructions" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-indigo-800">📜 Petunjuk Permainan</h3>
+                <button onclick="hideModal('modalInstructions')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">✕</button>
+            </div>
+            <ul class="space-y-3 text-sm sm:text-base text-slate-700 mb-6">
+                <li class="flex gap-3"><span class="font-extrabold text-indigo-600">1.</span><span>Kamu harus menyelesaikan <strong>tiga misi</strong> petualangan secara berurutan atau bebas memilih di Peta Misi.</span></li>
+                <li class="flex gap-3"><span class="font-extrabold text-indigo-600">2.</span><span>Setiap misi memiliki <strong>materi singkat</strong> dan <strong>10 tantangan permainan</strong> interaktif.</span></li>
+                <li class="flex gap-3"><span class="font-extrabold text-emerald-600">3.</span><span>Setiap jawaban benar memperoleh <strong>10 poin</strong> (skor maksimal <strong>300 poin</strong>).</span></li>
+                <li class="flex gap-3"><span class="font-extrabold text-amber-600">4.</span><span>Jawaban salah mendapatkan <strong>penjelasan otomatis</strong> dan kesempatan belajar kembali.</span></li>
+                <li class="flex gap-3"><span class="font-extrabold text-indigo-600">5.</span><span>Kumpulkan poin sebanyak mungkin untuk meraih gelar penghargaan tertinggi: <strong>Profesor Muda</strong>!</span></li>
+            </ul>
+            <button onclick="hideModal('modalInstructions')" class="w-full py-3 rounded-2xl text-white font-bold btn-primary cursor-pointer">
+                Siap Mengerti!
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MODAL: RANGKUMAN MATERI
+    ========================================== -->
+    <div id="modalSummary" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-indigo-800">📖 Rangkuman Materi Karya Ilmiah</h3>
+                <button onclick="hideModal('modalSummary')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-4 text-sm text-slate-700">
+                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+                    <h4 class="font-extrabold text-indigo-800 mb-1">1. Pengertian & Karakteristik</h4>
+                    <p class="mb-2">Karya ilmiah adalah tulisan hasil pengamatan, penelitian, atau kajian menggunakan metode ilmiah, bahasa baku, serta penyajian logis dan sistematis.</p>
+                    <p><strong>Ciri:</strong> Objektif, logis, sistematis, bahasa baku, berdasarkan fakta/data, menggunakan metode ilmiah, dan dapat dipertanggungjawabkan.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                    <h4 class="font-extrabold text-emerald-800 mb-1">2. Tujuan, Fungsi & Manfaat</h4>
+                    <p class="mb-1"><strong>Tujuan:</strong> Menyampaikan hasil penelitian, mengembangkan ilmu pengetahuan, menjelaskan masalah berdasarkan fakta, dan memberi solusi.</p>
+                    <p class="mb-1"><strong>Fungsi:</strong> Sarana informasi ilmiah, pengembangan ilmu, komunikasi akademik, referensi & dokumentasi.</p>
+                    <p><strong>Manfaat:</strong> Melatih berpikir kritis, menulis, menambah wawasan, melatih meneliti, dan membantu memecahkan masalah.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+                    <h4 class="font-extrabold text-amber-800 mb-1">3. Karya Ilmiah vs Nonilmiah</h4>
+                    <p><strong>Karya Ilmiah:</strong> Faktual, objektif, bahasa baku, sistematis, metode ilmiah. <strong>Nonilmiah:</strong> Imajinatif/opini pribadi, subjektif, bahasa bebas & ekspresif, fleksibel tanpa harus metode ilmiah.</p>
+                </div>
+            </div>
+            <button onclick="hideModal('modalSummary')" class="mt-6 w-full py-3 rounded-2xl text-white font-bold btn-primary cursor-pointer">
+                Tutup Rangkuman
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================
+         LOGIKA JAVASCRIPT GAME
+    ========================================== -->
+    <script>
+        // ===== STATE PERMAINAN =====
+        const state = {
+            studentName: 'Ilmuwan Muda',
+            soundEnabled: true,
+            scores: { m1: 0, m2: 0, m3: 0 },
+            completed: { m1: false, m2: false, m3: false },
+            m1Index: 0,
+            m3Index: 0,
+            m1Answered: false,
+            m3Answered: false,
+            // State Matching Misi 2
+            m2SelectedLeft: null,
+            m2MatchedCount: 0,
+            m2AttemptedWrong: new Set()
+        };
+
+        // ===== BANK SOAL MISI 1 (10 Soal: Pilihan Ganda & Benar-Salah) =====
+        const m1Questions = [
+            {
+                type: 'Pilihan Ganda',
+                text: 'Apa pengertian karya ilmiah yang paling tepat?',
+                options: [
+                    'Tulisan imajinatif yang menceritakan pengalaman liburan penulis secara bebas.',
+                    'Tulisan yang disusun berdasarkan hasil pengamatan, penelitian, atau kajian dengan metode ilmiah, bahasa baku, logis, dan sistematis.',
+                    'Karangan bebas yang bertujuan menghibur pembaca dengan bahasa gaul sehari-hari.',
+                    'Catatan harian berisi curahan perasaan pribadi tanpa memerlukan bukti data.'
+                ],
+                correct: 1,
+                explanation: 'Karya ilmiah selalu berbasis hasil pengamatan/penelitian/kajian dengan metode ilmiah, bahasa baku, serta penyajian yang logis dan sistematis.'
+            },
+            {
+                type: 'Benar atau Salah',
+                text: 'Karya ilmiah harus bersifat objektif, artinya sesuai fakta tanpa dipengaruhi perasaan pribadi penulis.',
+                options: ['BENAR', 'SALAH'],
+                correct: 0,
+                explanation: 'Benar! Objektif berarti menyajikan data dan analisis apa adanya berdasarkan fakta, bukan opini emosional penulis.'
+            },
+            {
+                type: 'Pilihan Ganda',
+                text: 'Karakteristik karya ilmiah yang menyatakan bahwa tulisan disusun mengikuti urutan baku (pendahuluan, metode, hasil, simpulan) disebut...',
+                options: ['Objektif', 'Sistematis', 'Subjektif', 'Ekspresif'],
+                correct: 1,
+                explanation: 'Sistematis artinya tersusun secara teratur dan mengikuti kerangka/sistematika penulisan ilmiah yang baku.'
+            },
+            {
+                type: 'Benar atau Salah',
+                text: 'Dalam karya ilmiah, penulis boleh menggunakan bahasa santai dan kata-kata tidak baku agar lebih akrab.',
+                options: ['BENAR', 'SALAH'],
+                correct: 1,
+                explanation: 'Salah! Karya ilmiah wajib menggunakan bahasa Indonesia yang baku, formal, jelas, dan lugas sesuai kaidah kebahasaan.'
+            },
+            {
+                type: 'Pilihan Ganda',
+                text: 'Manakah di bawah ini yang merupakan ciri "Logis" dalam karya ilmiah?',
+                options: [
+                    'Menggunakan majas berlebihan untuk memikat pembaca.',
+                    'Menyampaikan alasan yang masuk akal dan alur berpikir runtut.',
+                    'Mengandalkan mitos atau cerita turun-temurun tanpa pengujian.',
+                    'Menyembunyikan sumber referensi agar terlihat asli.'
+                ],
+                correct: 1,
+                explanation: 'Logis berarti isi dan pembahasannya dapat diterima oleh akal sehat serta didukung penalaran yang runtut.'
+            },
+            {
+                type: 'Pilihan Ganda',
+                text: 'Setiap pernyataan dalam karya ilmiah harus didukung bukti, observasi, atau referensi tepercaya. Hal ini menunjukkan karakteristik...',
+                options: ['Berdasarkan fakta dan data', 'Fleksibel', 'Imajinatif', 'Kreatif bebas'],
+                correct: 0,
+                explanation: 'Karya ilmiah wajib berlandaskan fakta dan data nyata yang dapat dibuktikan, bukan rekaan atau dugaan semata.'
+            },
+            {
+                type: 'Benar atau Salah',
+                text: 'Hasil penelitian dalam karya ilmiah harus dapat dipertanggungjawabkan kebenarannya.',
+                options: ['BENAR', 'SALAH'],
+                correct: 0,
+                explanation: 'Benar! Penulis ilmiah bertanggung jawab penuh atas keakuratan data, metode, serta sumber kutipan yang digunakan.'
+            },
+            {
+                type: 'Pilihan Ganda',
+                text: 'Ragam langkah kerja terukur melalui observasi, analisis, dan pembuktian disebut...',
+                options: ['Metode ilmiah', 'Gaya puitis', 'Alur cerita', 'Pendapat subjektif'],
+                correct: 0,
+                explanation: 'Metode ilmiah adalah prosedur sistematis untuk memperoleh pengetahuan melalui pengamatan, pengujian, dan penarikan simpulan.'
+            },
+            {
+                type: 'Benar atau Salah',
+                text: 'Karya ilmiah hanya boleh mengandalkan perasaan pribadi penulis tanpa melakukan kajian.',
+                options: ['BENAR', 'SALAH'],
+                correct: 1,
+                explanation: 'Salah! Karya ilmiah harus dihasilkan dari pengamatan, kajian pustaka, atau penelitian yang dapat diuji.'
+            },
+            {
+                type: 'Pilihan Ganda',
+                text: 'Manakah kelompok kata yang seluruhnya merupakan karakteristik karya ilmiah?',
+                options: [
+                    'Subjektif, puitis, bahasa gaul, fleksibel',
+                    'Objektif, logis, sistematis, bahasa baku',
+                    'Imajinatif, ekspresif, rahasia, acak',
+                    'Bebas, santai, emosional, tanpa data'
+                ],
+                correct: 1,
+                explanation: 'Tepat sekali! Objektif, logis, sistematis, dan bahasa baku adalah pilar utama karakteristik karya ilmiah.'
+            }
+        ];
+
+        // ===== BANK PASANGAN MISI 2 (10 Pasangan: Tujuan, Fungsi, Manfaat) =====
+        const m2Pairs = [
+            { id: 1, left: 'Tujuan: Menyampaikan hasil penelitian', right: 'Memublikasikan temuan observasi kepada pembaca' },
+            { id: 2, left: 'Tujuan: Memberikan solusi masalah', right: 'Menawarkan pemecahan berdasarkan analisis fakta' },
+            { id: 3, left: 'Tujuan: Mengembangkan ilmu', right: 'Memperkaya teori dan konsep keilmuan baru' },
+            { id: 4, left: 'Fungsi: Sarana informasi ilmiah', right: 'Menyajikan data valid sebagai sumber belajar' },
+            { id: 5, left: 'Fungsi: Komunikasi akademik', right: 'Menjadi media diskusi antarpeneliti & pelajar' },
+            { id: 6, left: 'Fungsi: Referensi & dokumentasi', right: 'Dijadikan rujukan bagi penelitian selanjutnya' },
+            { id: 7, left: 'Manfaat: Melatih berpikir kritis', right: 'Membiasakan diri menganalisis bukti secara objektif' },
+            { id: 8, left: 'Manfaat: Mengembangkan keterampilan menulis', right: 'Mahir menyusun gagasan dengan bahasa baku & runtut' },
+            { id: 9, left: 'Manfaat: Menambah wawasan', right: 'Memperluas pengetahuan dari kajian literatur' },
+            { id: 10, left: 'Manfaat: Melatih kemampuan meneliti', right: 'Terampil mengumpulkan & mengolah data secara ilmiah' }
+        ];
+
+        // ===== BANK SOAL MISI 3 (10 Soal Klasifikasi Ilmiah vs Nonilmiah) =====
+        const m3Questions = [
+            {
+                kind: 'Judul Tulisan',
+                text: 'Pengaruh Penggunaan Media Digital terhadap Motivasi Belajar Siswa SMA',
+                answer: 'ILMIAH',
+                explanation: 'Judul ini meneliti hubungan dua variabel secara objektif dan sistematis menggunakan metode penelitian.'
+            },
+            {
+                kind: 'Judul Tulisan',
+                text: 'Kisah Liburanku yang Paling Menyenangkan di Pantai',
+                answer: 'NONILMIAH',
+                explanation: 'Tulisan ini berisi pengalaman pribadi yang cenderung subjektif dan diceritakan dengan gaya bebas.'
+            },
+            {
+                kind: 'Judul Tulisan',
+                text: 'Analisis Pengaruh Kebersihan Lingkungan terhadap Kesehatan Siswa',
+                answer: 'ILMIAH',
+                explanation: 'Judul ini menggunakan kata "Analisis" dan membahas fakta serta hubungan sebab-akibat yang dapat diuji.'
+            },
+            {
+                kind: 'Judul Tulisan',
+                text: 'Petualangan Ajaib di Negeri Awan Bersama Naga Kecil',
+                answer: 'NONILMIAH',
+                explanation: 'Karya ini bersifat fiksi dan imajinatif sehingga tidak menggunakan fakta ilmiah maupun metode penelitian.'
+            },
+            {
+                kind: 'Judul Tulisan',
+                text: 'Hubungan Kebiasaan Membaca dengan Kemampuan Menulis Siswa Kelas XI',
+                answer: 'ILMIAH',
+                explanation: 'Judul ini merumuskan kajian hubungan yang objektif, terukur, dan dapat dipertanggungjawabkan secara akademik.'
+            },
+            {
+                kind: 'Kutipan Tulisan',
+                text: '"Berdasarkan data kuesioner terhadap 60 responden, 78% siswa menyatakan diskusi kelompok meningkatkan pemahaman materi."',
+                answer: 'ILMIAH',
+                explanation: 'Kutipan ini menyajikan fakta dan data angka hasil pengumpulan data dengan bahasa baku dan objektif.'
+            },
+            {
+                kind: 'Kutipan Tulisan',
+                text: '"Hatiku terasa hancur berkeping-keping saat senja perlahan menelan bayangmu di ujung dermaga."',
+                answer: 'NONILMIAH',
+                explanation: 'Kutipan ini menggunakan bahasa kiasan, puitis, dan ekspresif yang khas pada karya sastra (nonilmiah).'
+            },
+            {
+                kind: 'Judul Tulisan',
+                text: 'Efektivitas Pupuk Organik Cair dari Limbah Rumah Tangga terhadap Pertumbuhan Tanaman Cabai',
+                answer: 'ILMIAH',
+                explanation: 'Judul ini menunjukkan eksperimen ilmiah yang sistematis, faktual, dan bermanfaat mengembangkan ilmu.'
+            },
+            {
+                kind: 'Kutipan Tulisan',
+                text: '"Menurut perasaanku saja, makanan pedas itu paling enak sedunia, pokoknya wajib dicoba siapa pun!"',
+                answer: 'NONILMIAH',
+                explanation: 'Pernyataan tersebut bersifat subjektif, menggunakan bahasa santai/tidak baku, dan tanpa data pembuktian.'
+            },
+            {
+                kind: 'Judul Tulisan',
+                text: 'Strategi Pengelolaan Sampah Plastik Berbasis Bank Sampah di Lingkungan Sekolah',
+                answer: 'ILMIAH',
+                explanation: 'Judul ini menawarkan kajian pemecahan masalah nyata secara sistematis dan berorientasi fakta.'
+            }
+        ];
+
+        // ===== FUNGSI EFEK SUARA (Tone.js) =====
+        function playTone(type) {
+            if (!state.soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
+                }).toDestination();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease('C5', '0.12');
+                    setTimeout(() => synth.triggerAttackRelease('E5', '0.15'), 100);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease('A3', '0.18');
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease('G4', '0.06');
+                } else if (type === 'finish') {
+                    ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
+                        setTimeout(() => synth.triggerAttackRelease(n, '0.2'), i * 110);
+                    });
+                }
+            } catch (e) { /* Abaikan jika audio diblokir browser */ }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('soundIconOn').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('soundIconOff').classList.toggle('hidden', state.soundEnabled);
+        }
+
+        // ===== NAVIGASI TAMPILAN =====
+        function showView(viewId) {
+            const views = ['viewWelcome', 'viewHub', 'viewMission1', 'viewMission2', 'viewMission3', 'viewResult'];
+            views.forEach(v => document.getElementById(v).classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+            document.getElementById('gameHeader').classList.toggle('hidden', viewId === 'viewWelcome');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateHeader();
+        }
+
+        function showModal(id) { playTone('click'); document.getElementById(id).classList.remove('hidden'); }
+        function hideModal(id) { playTone('click'); document.getElementById(id).classList.add('hidden'); }
+
+        function updateHeader() {
+            const total = state.scores.m1 + state.scores.m2 + state.scores.m3;
+            document.getElementById('headerScore').textContent = total;
+            document.getElementById('headerStudentName').textContent = state.studentName;
+
+            const answeredM1 = state.completed.m1 ? 10 : state.m1Index;
+            const answeredM2 = state.completed.m2 ? 10 : state.m2MatchedCount;
+            const answeredM3 = state.completed.m3 ? 10 : state.m3Index;
+            const totalDone = answeredM1 + answeredM2 + answeredM3;
+            document.getElementById('headerProgressText').textContent = `${totalDone}/30 Soal`;
+            document.getElementById('headerProgressBar').style.width = `${Math.round((totalDone / 30) * 100)}%`;
+
+            // Update Hub badges
+            document.getElementById('hubBadge1').textContent = `${state.scores.m1}/100 Poin` + (state.completed.m1 ? ' ✓' : '');
+            document.getElementById('hubBadge2').textContent = `${state.scores.m2}/100 Poin` + (state.completed.m2 ? ' ✓' : '');
+            document.getElementById('hubBadge3').textContent = `${state.scores.m3}/100 Poin` + (state.completed.m3 ? ' ✓' : '');
+
+            document.getElementById('hubBtn1').textContent = state.completed.m1 ? 'Main Ulang Misi 1' : 'Mulai Misi 1';
+            document.getElementById('hubBtn2').textContent = state.completed.m2 ? 'Main Ulang Misi 2' : 'Mulai Misi 2';
+            document.getElementById('hubBtn3').textContent = state.completed.m3 ? 'Main Ulang Misi 3' : 'Mulai Misi 3';
+
+            const allDone = state.completed.m1 && state.completed.m2 && state.completed.m3;
+            document.getElementById('hubFinishBanner').classList.toggle('hidden', !allDone);
+        }
+
+        function startAdventure() {
+            const input = document.getElementById('studentNameInput').value.trim();
+            state.studentName = input || 'Ilmuwan Muda';
+            playTone('click');
+            document.getElementById('headerMissionLabel').textContent = 'Peta Misi';
+            showView('viewHub');
+        }
+
+        function goHomeConfirm() {
+            playTone('click');
+            showView('viewWelcome');
+        }
+
+        function backToHub() {
+            playTone('click');
+            document.getElementById('headerMissionLabel').textContent = 'Peta Misi';
+            showView('viewHub');
+        }
+
+        function openMission(num) {
+            playTone('click');
+            if (num === 1) {
+                document.getElementById('headerMissionLabel').textContent = 'Misi 1: Detektif Karya Ilmiah';
+                document.getElementById('m1Material').classList.remove('hidden');
+                document.getElementById('m1Quiz').classList.add('hidden');
+                showView('viewMission1');
+            } else if (num === 2) {
+                document.getElementById('headerMissionLabel').textContent = 'Misi 2: Penjelajah Tujuan';
+                document.getElementById('m2Material').classList.remove('hidden');
+                document.getElementById('m2Game').classList.add('hidden');
+                showView('viewMission2');
+            } else if (num === 3) {
+                document.getElementById('headerMissionLabel').textContent = 'Misi 3: Duel Ilmiah vs Nonilmiah';
+                document.getElementById('m3Material').classList.remove('hidden');
+                document.getElementById('m3Quiz').classList.add('hidden');
+                showView('viewMission3');
+            }
+        }
+
+        // ===== LOGIKA MISI 1 =====
+        function startMission1Quiz() {
+            playTone('click');
+            state.m1Index = 0;
+            state.scores.m1 = 0;
+            state.completed.m1 = false;
+            document.getElementById('m1Material').classList.add('hidden');
+            document.getElementById('m1Quiz').classList.remove('hidden');
+            renderM1Question();
+        }
+
+        function renderM1Question() {
+            const q = m1Questions[state.m1Index];
+            state.m1Answered = false;
+            document.getElementById('m1QType').textContent = q.type;
+            document.getElementById('m1QCounter').textContent = `Soal ${state.m1Index + 1} / 10`;
+            document.getElementById('m1QProgress').style.width = `${((state.m1Index + 1) / 10) * 100}%`;
+            document.getElementById('m1QText').textContent = q.text;
+            document.getElementById('m1Feedback').classList.add('hidden');
+            document.getElementById('m1NextBtn').classList.add('hidden');
+
+            const optWrap = document.getElementById('m1Options');
+            optWrap.innerHTML = '';
+            optWrap.className = q.options.length === 2 ? 'grid grid-cols-2 gap-3 mb-6' : 'grid grid-cols-1 gap-3 mb-6';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/50 font-semibold text-slate-700 transition cursor-pointer';
+                if (q.options.length === 2) btn.className += ' text-center text-base font-extrabold';
+                btn.textContent = q.options.length === 2 ? opt : `${String.fromCharCode(65 + idx)}. ${opt}`;
+                btn.onclick = () => answerM1(idx, btn);
+                optWrap.appendChild(btn);
+            });
+            updateHeader();
+        }
+
+        function answerM1(idx, clickedBtn) {
+            if (state.m1Answered) return;
+            state.m1Answered = true;
+            const q = m1Questions[state.m1Index];
+            const buttons = document.getElementById('m1Options').querySelectorAll('button');
+            buttons.forEach(b => b.classList.add('pointer-events-none'));
+
+            const fb = document.getElementById('m1Feedback');
+            const fbTitle = document.getElementById('m1FeedbackTitle');
+            const fbBody = document.getElementById('m1FeedbackBody');
+            fb.classList.remove('hidden');
+
+            if (idx === q.correct) {
+                playTone('correct');
+                state.scores.m1 += 10;
+                clickedBtn.classList.replace('border-slate-200', 'border-emerald-500');
+                clickedBtn.classList.add('bg-emerald-50', 'text-emerald-800');
+                fb.className = 'p-4 rounded-2xl mb-6 border border-emerald-200 bg-emerald-50 text-emerald-900';
+                fbTitle.textContent = '✅ Benar! (+10 Poin)';
+            } else {
+                playTone('wrong');
+                clickedBtn.classList.replace('border-slate-200', 'border-rose-500');
+                clickedBtn.classList.add('bg-rose-50', 'text-rose-800');
+                buttons[q.correct].classList.replace('border-slate-200', 'border-emerald-500');
+                buttons[q.correct].classList.add('bg-emerald-50', 'text-emerald-800');
+                fb.className = 'p-4 rounded-2xl mb-6 border border-rose-200 bg-rose-50 text-rose-900';
+                fbTitle.textContent = '❌ Kurang Tepat (+0 Poin)';
+            }
+            fbBody.textContent = q.explanation;
+
+            const nextBtn = document.getElementById('m1NextBtn');
+            nextBtn.textContent = state.m1Index === 9 ? 'Selesaikan Misi 1 ✓' : 'Soal Selanjutnya →';
+            nextBtn.classList.remove('hidden');
+            updateHeader();
+        }
+
+        function nextM1Question() {
+            playTone('click');
+            if (state.m1Index < 9) {
+                state.m1Index++;
+                renderM1Question();
+            } else {
+                state.completed.m1 = true;
+                playTone('finish');
+                backToHub();
+            }
+        }
+
+        // ===== LOGIKA MISI 2 (Matching Game) =====
+        function shuffle(arr) {
+            return [...arr].sort(() => Math.random() - 0.5);
+        }
+
+        function startMission2Game() {
+            playTone('click');
+            state.scores.m2 = 0;
+            state.completed.m2 = false;
+            state.m2SelectedLeft = null;
+            state.m2MatchedCount = 0;
+            state.m2AttemptedWrong.clear();
+
+            document.getElementById('m2Material').classList.add('hidden');
+            document.getElementById('m2Game').classList.remove('hidden');
+            document.getElementById('m2FinishBtn').classList.add('hidden');
+            document.getElementById('m2Feedback').classList.add('hidden');
+            document.getElementById('m2MatchedCounter').textContent = 'Terpasang: 0 / 10';
+
+            const leftList = document.getElementById('m2LeftList');
+            const rightList = document.getElementById('m2RightList');
+            leftList.innerHTML = '';
+            rightList.innerHTML = '';
+
+            shuffle(m2Pairs).forEach(item => {
+                const btn = document.createElement('button');
+                btn.dataset.id = item.id;
+                btn.className = 'w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 text-xs sm:text-sm font-bold text-slate-700 transition cursor-pointer';
+                btn.textContent = item.left;
+                btn.onclick = () => selectM2Left(item.id, btn);
+                leftList.appendChild(btn);
+            });
+
+            shuffle(m2Pairs).forEach(item => {
+                const btn = document.createElement('button');
+                btn.dataset.id = item.id;
+                btn.className = 'w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 text-xs sm:text-sm font-medium text-slate-700 transition cursor-pointer';
+                btn.textContent = item.right;
+                btn.onclick = () => selectM2Right(item.id, btn);
+                rightList.appendChild(btn);
+            });
+            updateHeader();
+        }
+
+        function selectM2Left(id, btn) {
+            if (btn.classList.contains('match-correct')) return;
+            playTone('click');
+            document.querySelectorAll('#m2LeftList button').forEach(b => b.classList.remove('match-selected'));
+            btn.classList.add('match-selected');
+            state.m2SelectedLeft = { id, btn };
+        }
+
+        function selectM2Right(rightId, rightBtn) {
+            if (rightBtn.classList.contains('match-correct')) return;
+            const fb = document.getElementById('m2Feedback');
+            if (!state.m2SelectedLeft) {
+                fb.classList.remove('hidden');
+                fb.className = 'p-3.5 rounded-2xl mb-4 text-sm font-semibold border border-amber-200 bg-amber-50 text-amber-800';
+                fb.textContent = '👉 Pilih dulu satu kartu di Kolom A (kiri), lalu pilih pasangannya di Kolom B (kanan).';
+                return;
+            }
+
+            const { id: leftId, btn: leftBtn } = state.m2SelectedLeft;
+            if (leftId === rightId) {
+                playTone('correct');
+                leftBtn.classList.remove('match-selected');
+                leftBtn.classList.add('match-correct', 'pointer-events-none');
+                rightBtn.classList.add('match-correct', 'pointer-events-none');
+
+                // Skor otomatis: 10 poin jika benar pada percobaan pertama untuk kartu ini
+                const firstTry = !state.m2AttemptedWrong.has(leftId);
+                if (firstTry) state.scores.m2 += 10;
+
+                state.m2MatchedCount++;
+                state.m2SelectedLeft = null;
+                document.getElementById('m2MatchedCounter').textContent = `Terpasang: ${state.m2MatchedCount} / 10`;
+
+                fb.classList.remove('hidden');
+                fb.className = 'p-3.5 rounded-2xl mb-4 text-sm font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800';
+                fb.textContent = firstTry ? '✅ Pasangan tepat! (+10 Poin)' : '✅ Pasangan tepat! Bagus sudah mencoba lagi.';
+
+                if (state.m2MatchedCount === 10) {
+                    state.completed.m2 = true;
+                    playTone('finish');
+                    document.getElementById('m2FinishBtn').classList.remove('hidden');
+                }
+            } else {
+                playTone('wrong');
+                state.m2AttemptedWrong.add(leftId);
+                fb.classList.remove('hidden');
+                fb.className = 'p-3.5 rounded-2xl mb-4 text-sm font-semibold border border-rose-200 bg-rose-50 text-rose-800';
+                fb.textContent = '❌ Pasangan belum cocok. Coba perhatikan kembali kata kunci pada konsepnya ya!';
+                leftBtn.classList.remove('match-selected');
+                state.m2SelectedLeft = null;
+            }
+            updateHeader();
+        }
+
+        function completeMission2() {
+            playTone('click');
+            backToHub();
+        }
+
+        // ===== LOGIKA MISI 3 =====
+        function startMission3Quiz() {
+            playTone('click');
+            state.m3Index = 0;
+            state.scores.m3 = 0;
+            state.completed.m3 = false;
+            document.getElementById('m3Material').classList.add('hidden');
+            document.getElementById('m3Quiz').classList.remove('hidden');
+            renderM3Question();
+        }
+
+        function renderM3Question() {
+            const q = m3Questions[state.m3Index];
+            state.m3Answered = false;
+            document.getElementById('m3QCounter').textContent = `Soal ${state.m3Index + 1} / 10`;
+            document.getElementById('m3QProgress').style.width = `${((state.m3Index + 1) / 10) * 100}%`;
+            document.getElementById('m3QKind').textContent = q.kind;
+            document.getElementById('m3QText').textContent = q.text;
+            document.getElementById('m3Feedback').classList.add('hidden');
+            document.getElementById('m3NextBtn').classList.add('hidden');
+            document.getElementById('m3Buttons').querySelectorAll('button').forEach(b => {
+                b.classList.remove('opacity-50', 'pointer-events-none');
+            });
+            updateHeader();
+        }
+
+        function answerM3(choice) {
+            if (state.m3Answered) return;
+            state.m3Answered = true;
+            const q = m3Questions[state.m3Index];
+            document.getElementById('m3Buttons').querySelectorAll('button').forEach(b => {
+                b.classList.add('opacity-50', 'pointer-events-none');
+            });
+
+            const fb = document.getElementById('m3Feedback');
+            const fbTitle = document.getElementById('m3FeedbackTitle');
+            const fbBody = document.getElementById('m3FeedbackBody');
+            fb.classList.remove('hidden');
+
+            if (choice === q.answer) {
+                playTone('correct');
+                state.scores.m3 += 10;
+                fb.className = 'p-4 rounded-2xl mb-6 border border-emerald-200 bg-emerald-50 text-emerald-900';
+                fbTitle.textContent = `✅ Benar! Ini termasuk Karya ${q.answer === 'ILMIAH' ? 'Ilmiah' : 'Nonilmiah'}. (+10 Poin)`;
+            } else {
+                playTone('wrong');
+                fb.className = 'p-4 rounded-2xl mb-6 border border-rose-200 bg-rose-50 text-rose-900';
+                fbTitle.textContent = `❌ Kurang Tepat! Jawaban yang benar adalah Karya ${q.answer === 'ILMIAH' ? 'Ilmiah' : 'Nonilmiah'}. (+0 Poin)`;
+            }
+            fbBody.textContent = q.explanation;
+
+            const nextBtn = document.getElementById('m3NextBtn');
+            nextBtn.textContent = state.m3Index === 9 ? 'Selesaikan Misi 3 ✓' : 'Soal Selanjutnya →';
+            nextBtn.classList.remove('hidden');
+            updateHeader();
+        }
+
+        function nextM3Question() {
+            playTone('click');
+            if (state.m3Index < 9) {
+                state.m3Index++;
+                renderM3Question();
+            } else {
+                state.completed.m3 = true;
+                playTone('finish');
+                if (state.completed.m1 && state.completed.m2 && state.completed.m3) {
+                    showFinalResult();
+                } else {
+                    backToHub();
+                }
+            }
+        }
+
+        // ===== HALAMAN HASIL AKHIR =====
+        function showFinalResult() {
+            const total = state.scores.m1 + state.scores.m2 + state.scores.m3;
+            const correctCount = Math.round(total / 10);
+            const percent = Math.round((total / 300) * 100);
+
+            let badge = 'Terus Belajar dan Berlatih';
+            if (total >= 270) badge = '🏆 Profesor Muda';
+            else if (total >= 240) badge = '🥇 Ilmuwan Hebat';
+            else if (total >= 210) badge = '🥈 Peneliti Cerdas';
+
+            document.getElementById('resultStudentName').textContent = state.studentName;
+            document.getElementById('resultBadgeTitle').textContent = badge;
+            document.getElementById('resultTotalScore').textContent = total;
+            document.getElementById('resultCorrectCount').textContent = correctCount;
+            document.getElementById('resultPercent').textContent = `${percent}%`;
+            document.getElementById('resultBreakdown').textContent = `M1: ${state.scores.m1} | M2: ${state.scores.m2} | M3: ${state.scores.m3}`;
+
+            playTone('finish');
+            showView('viewResult');
+        }
+
+        function resetGame() {
+            playTone('click');
+            state.scores = { m1: 0, m2: 0, m3: 0 };
+            state.completed = { m1: false, m2: false, m3: false };
+            state.m1Index = 0;
+            state.m3Index = 0;
+            state.m2MatchedCount = 0;
+            updateHeader();
+            showView('viewHub');
+        }
+    </script>
+</body>
+</html>
